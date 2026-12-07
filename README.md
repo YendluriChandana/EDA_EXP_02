@@ -1,469 +1,652 @@
+## Netflix Shows & Movies
+
+### Name: CHANDANA YENDLURI
+### Register Number: 212223100063
+
 ## Aim
-4. Display the first and last five records, dataset shape, column names, data types, and statistical summary.
-5. Identify missing values and calculate their percentages.
-6. Handle missing values by replacing selected missing entries with "Unknown" and create a separate DataFrame by dropping rows with missing director or country values.
-7. Perform data indexing and selection using `loc[]`, `iloc[]`, and conditional filtering.
-8. Create new columns to analyze title length, content age, recent content, and primary genre.
-9. Perform vectorized string operations such as uppercase, lowercase, and title searching.
-10. Perform aggregation and grouping to analyze content types, release years, and ratings.
-11. Analyze the frequency of countries, directors, and genres.
-12. Create pivot tables to compare content types across countries and release years.
-13. Perform hierarchical indexing using a MultiIndex based on country and content type.
-14. Combine DataFrames using concatenation and merging.
-15. Convert the date-added column into datetime format and analyze monthly and yearly Netflix additions.
-16. Generate a summary report and display meaningful observations.
-17. Display the results and stop the program.
 
----
+To analyze Netflix dataset and compare movies vs TV shows, top producing countries, and release year trends.
 
-## Q1. Dataset Understanding
+## Procedure / Algorithm
 
-**Load the Netflix dataset and display its first five records, last five records, shape, column names, data types, dataset information, and statistical summary.**
+Step 1: Load and Explore the Dataset
 
-```python
+Step 2: Analyze Missing Values
+
+Step 3: Perform Data Indexing and Selection
+
+Step 4: Create New Columns
+
+Step 5: Perform Vectorized String Operations
+
+Step 6: Perform Aggregation and Grouping
+
+Step 7: Perform Frequency Analysis
+
+Step 8: Create Pivot Tables
+
+Step 9: Perform Hierarchical Indexing (MultiIndex)
+
+Step 10: Combine DataFrames
+
+Step 11: Analyze Netflix Additions Over Time
+
+Step 12: Generate Summary Report
+
+## Program
+```
+# ============================================================
+# NETFLIX SHOWS & MOVIES ANALYSIS
+# Name: MERLIN M
+# Reg.No: 212225240084
+# ============================================================
+
 import pandas as pd
-import numpy as np
-from IPython.display import display
 
-pd.set_option("display.max_columns", None)
-pd.set_option("display.max_rows", 100)
-pd.set_option("display.width", 120)
+# ============================================================
+# 1) LOAD AND EXPLORE THE DATASET
+# ============================================================
 
-DATASET_URL = "https://raw.githubusercontent.com/allenkong221/netflix-titles-dataset/main/netflix_titles.csv"
+df = pd.read_csv(
+    "https://raw.githubusercontent.com/allenkong221/netflix-titles-dataset/main/netflix_titles.csv"
+)
 
-df = pd.read_csv(DATASET_URL)
-
-print("Netflix dataset loaded successfully.")
+# Display dataset
+df
 
 # First 5 rows
-display(df.head())
+df.head()
 
 # Last 5 rows
-display(df.tail())
+df.tail()
 
-# Dataset shape
-print("Shape (rows, columns):", df.shape)
+# Shape
+print("Shape:", df.shape)
+print("Rows:", df.shape[0])
+print("Columns:", df.shape[1])
 
 # Column names
-print("Column names:")
-print(df.columns.tolist())
+print("Column Names:")
+for col in df.columns:
+    print(col)
+
+print(df.columns)
 
 # Data types
-print("Data types:")
-display(df.dtypes)
+print(df.dtypes)
 
 # Dataset information
 df.info()
 
 # Statistical summary
-display(df.describe(include="all").T)
-```
+df.describe()
 
-**Observed Output:** 
-<img width="1631" height="517" alt="image" src="https://github.com/user-attachments/assets/ff72db78-ce2b-44b8-8e50-f9a2353f8a66" />
-<img width="1647" height="487" alt="image" src="https://github.com/user-attachments/assets/8b52565e-2247-4168-9a27-5f823fcdb9e7" />
-<img width="1658" height="567" alt="image" src="https://github.com/user-attachments/assets/bfd3b462-3dbc-4692-a49c-b08dba685aa5" />
-<img width="186" height="510" alt="image" src="https://github.com/user-attachments/assets/0c0fd169-6ae0-40dd-b3a7-9abf4cec4f3f" />
-<img width="430" height="462" alt="image" src="https://github.com/user-attachments/assets/b2d7feab-b3e3-4001-ae65-49f3204632fb" />
-<img width="1613" height="545" alt="image" src="https://github.com/user-attachments/assets/b4e4a360-7b3a-421c-a149-9792b4aabdf4" />
 
----
+# ============================================================
+# 2) ANALYZE MISSING VALUES
+# ============================================================
 
-## Q2. Data Cleaning – Missing Values Analysis
+# Identify missing values
+df.isnull()
 
-**Identify missing values in each column, calculate their percentages, replace missing values in selected columns with "Unknown", and remove rows with missing director or country values.**
+# Count missing values
+df.isnull().sum()
 
-```python
-# Count and percentage of missing values
-missing_summary = pd.DataFrame({
-    "Missing Values": df.isnull().sum(),
-    "Missing Percentage": (
-        df.isnull().sum() / len(df) * 100
-    ).round(2)
-})
+# Missing-value percentage
+print((df.isnull().sum() / len(df)) * 100)
 
-display(
-    missing_summary.sort_values(
-        "Missing Percentage",
-        ascending=False
-    )
-)
-
-# Fill missing values in selected columns
-fill_values = {
-    "director": "Unknown",
-    "country": "Unknown",
-    "cast": "Unknown",
-    "rating": "Unknown"
-}
-
-df_filled = df.copy()
-df_filled = df_filled.fillna(value=fill_values)
-
-print("Missing values after filling:")
-display(
-    df_filled[
-        ["director", "country", "cast", "rating"]
-    ].isnull().sum()
-)
-
-# Drop rows missing director or country
-df_drop_director_country = df.dropna(
-    subset=["director", "country"]
-).copy()
-
-print("Original shape:", df.shape)
+# Missing percentage in director
 print(
-    "Shape after dropping missing rows:",
-    df_drop_director_country.shape
+    "Director missing percentage:",
+    df['director'].isnull().sum() / len(df['director']) * 100
 )
 
-display(df_drop_director_country.head())
-```
+# Replace missing director
+df['director'] = df['director'].fillna('Unknown')
 
-**Observed Output:**
-- Missing values in `director`: 1,969 (31.58%).
-- Missing values in `cast`: 570 (9.14%).
-- Missing values in `country`: 476 (7.64%).
-- Missing values in `date_added`: 11 (0.18%).
-- Missing values in `rating`: 10 (0.16%).
-- Shape after dropping rows with missing director or country: **(4094, 12)**.
+print(
+    "Director missing percentage after filling:",
+    df['director'].isnull().sum() / len(df['director']) * 100
+)
 
-<img width="487" height="533" alt="image" src="https://github.com/user-attachments/assets/cf708c94-4707-40ff-b8f3-bf2f23380a86" />
-<img width="1641" height="668" alt="image" src="https://github.com/user-attachments/assets/89c0bd68-b70a-4f90-937f-7a20602e30ca" />
+# Replace missing country
+df['country'] = df['country'].fillna('Unknown')
 
----
+# Replace missing cast
+df['cast'] = df['cast'].fillna('Unknown')
 
-## Q3. Data Indexing and Selection
-**Perform indexing and filtering operations to select Movies, TV Shows, specific columns, rows, and titles based on different conditions.**
-# Select only TV Show records
-tv_shows_df = df[df["type"] == "TV Show"]
-print("TV Show records:", tv_shows_df.shape[0])
-display(tv_shows_df.head())
+# Replace missing rating
+df['rating'] = df['rating'].fillna('Unknown')
 
-# Select specific columns
-selected_columns = df.loc[
-    :, ["title", "country", "release_year"]
-]
-display(selected_columns.head())
+# Check missing values after filling
+print(df.isnull().sum())
 
-# Select rows using loc[] (inclusive)
-rows_100_to_120 = df.loc[100:120]
-display(rows_100_to_120)
+# Remove rows with missing director and country
+df_drop = df.dropna(subset=['director', 'country'])
 
-# Select rows using iloc[] (end-exclusive)
-rows_by_position = df.iloc[100:121]
-display(rows_by_position)
+# Display new DataFrame
+df_drop.head()
+
+
+# ============================================================
+# 3) DATA INDEXING AND SELECTION
+# ============================================================
+
+# Display Movies
+movies = df.loc[df['type'] == 'Movie']
+print(movies.head())
+
+# Display TV Shows
+tv_show = df.loc[df['type'] == 'TV Show']
+print(tv_show)
+
+# Display only title, country and release year
+print(df[['title', 'country', 'release_year']])
+
+# Display rows from index 100 to 120
+print(df.loc[100:120])
 
 # Movies released after 2018
-movies_after_2018 = df[
-    (df["type"] == "Movie") &
-    (df["release_year"] > 2018)
-]
-display(
-    movies_after_2018[
-        ["title", "release_year", "country"]
-    ].head(10)
+print(
+    df.loc[
+        (df['type'] == 'Movie') &
+        (df['release_year'] > 2018)
+    ]
 )
 
 # Titles produced in India
-india_titles = df[
-    df["country"].str.contains(
-        r"(?:^|,)\s*India\s*(?:,|$)",
-        case=False,
-        na=False,
-        regex=True
-    )
-]
-display(
-    india_titles[
-        ["title", "type", "country", "release_year"]
-    ].head(10)
+print(
+    df.loc[
+        df['country'].str.contains('India', na=False),
+        ['title', 'country']
+    ]
 )
 
-# TV Shows from the United States
-us_tv_shows = df[
-    (df["type"] == "TV Show") &
-    df["country"].str.contains(
-        r"(?:^|,)\s*United States\s*(?:,|$)",
-        case=False,
-        na=False,
-        regex=True
-    )
-]
-display(
-    us_tv_shows[
-        ["title", "country", "release_year"]
-    ].head(10)
+# TV Shows from United States
+print(
+    df.loc[
+        (df['type'] == 'TV Show') &
+        (df['country'].str.contains('United States', na=False))
+    ]
 )
 
 # Movies with PG-13 rating
-pg13_movies = df[
-    (df["type"] == "Movie") &
-    (df["rating"] == "PG-13")
-]
-display(
-    pg13_movies[
-        ["title", "rating", "release_year"]
-    ].head(10)
-)
-```
-
-**Observed Output:**
-<img width="1617" height="478" alt="image" src="https://github.com/user-attachments/assets/1e87a95c-3116-4c17-a6e9-5f2e09f6b94f" />
-)
-
-display(
-    df_analysis.loc[
-        longest_title_index,
-        ["title", "Title Length"]
+print(
+    df.loc[
+        (df['type'] == 'Movie') &
+        (df['rating'] == 'PG-13')
     ]
 )
+
+
+# ============================================================
+# 4) CREATE NEW COLUMNS
+# ============================================================
+
+# Title Length
+df['Title Length'] = df['title'].str.len()
+
+print(df['Title Length'].head())
+
+# Movie Age
+df['Movie Age'] = 2026 - df['release_year']
+
+print(df['Movie Age'])
+
+# Recent Content
+df['Is Recent Content'] = df['release_year'] > 2018
+
+print(df['Is Recent Content'])
+
+# Display new columns
+print(
+    df[
+        [
+            'title',
+            'release_year',
+            'Title Length',
+            'Movie Age',
+            'Is Recent Content'
+        ]
+    ].head()
+)
+
+# Longest title
+longest_index = df['Title Length'].idxmax()
+print("Longest title:", df.loc[longest_index, 'title'])
 
 # Shortest title
-shortest_title_index = (
-    df_analysis["Title Length"].idxmin()
+shortest_index = df['Title Length'].idxmin()
+print("Shortest title:", df.loc[shortest_index, 'title'])
+
+# Average Movie Age
+print("Average Movie Age:", df['Movie Age'].mean())
+
+# Oldest content
+oldest_index = df['release_year'].idxmin()
+
+print(
+    "Oldest content:",
+    df.loc[oldest_index, ['title', 'release_year']]
 )
 
-display(
-    df_analysis.loc[
-        shortest_title_index,
-        ["title", "Title Length"]
+# Newest content
+newest_index = df['release_year'].idxmax()
+
+print(
+    "Newest content:",
+    df.loc[newest_index, ['title', 'release_year']]
+)
+
+
+# ============================================================
+# 5) VECTORIZED STRING OPERATIONS
+# ============================================================
+
+# Titles in uppercase
+print(df['title'].str.upper())
+
+# Titles in lowercase
+print(df['title'].str.lower())
+
+# Length of each title
+print(df['title'].str.len())
+
+# Titles containing Love
+print(
+    df.loc[
+        df['title'].str.contains(
+            'Love',
+            na=False,
+            case=False
+        ),
+        ['title']
     ]
 )
 
-# Average age of Movies
-average_movie_age = df_analysis.loc[
-    df_analysis["type"] == "Movie",
-    "Movie Age"
-].mean()
-
-print(f"Average Movie Age: {average_movie_age:.2f} years")
-
-# Oldest and newest content
-valid_release_years = df_analysis.dropna(
-    subset=["release_year"]
-)
-
-oldest_content = valid_release_years.loc[
-    valid_release_years["release_year"].idxmin()
-]
-
-newest_content = valid_release_years.loc[
-    valid_release_years["release_year"].idxmax()
-]
-
-print("Oldest content:")
-display(
-    oldest_content[
-        ["title", "type", "release_year"]
+# Titles containing Life
+print(
+    df.loc[
+        df['title'].str.contains(
+            'Life',
+            na=False,
+            case=False
+        ),
+        ['title']
     ]
 )
 
-print("Newest content:")
-display(
-    newest_content[
-        ["title", "type", "release_year"]
+# Titles starting with The
+print(
+    df.loc[
+        df['title'].str.startswith(
+            'The',
+            na=False
+        ),
+        ['title']
     ]
 )
-```
 
-**Observed Output:**
-- The longest title contains 104 characters.
-    .mean()
-    .round(2)
+# Titles ending with Story
+print(
+    df.loc[
+        df['title'].str.endswith(
+            'Story',
+            na=False
+        ),
+        ['title']
+    ]
 )
 
-print("Average release year:")
-display(average_release_year)
+# Extract first genre
+df['Primary Genre'] = df['listed_in'].str.split(',').str[0]
+
+print(df['Primary Genre'].head())
+
+# Display Primary Genre
+print(
+    df[
+        ['title', 'listed_in', 'Primary Genre']
+    ].head()
+)
+
+
+# ============================================================
+# 6) AGGREGATION AND GROUPING
+# ============================================================
+
+# Number of Movies and TV Shows
+print(
+    df.groupby('type')['title'].count()
+)
+
+# Average release year by content type
+print(
+    df.groupby('type')['release_year'].mean()
+)
 
 # Number of titles in each rating category
-rating_category_counts = (
-    df_filled.groupby("rating")["title"]
-    .count()
-    .sort_values(ascending=False)
+print(
+    df.groupby('rating')['title'].count()
 )
 
-print("Rating category counts:")
-display(rating_category_counts)
-```
 
-**Observed Output:**
-- Movies: 4,265.
-- TV Shows: 1,969.
-- Average release years are calculated separately for Movies and TV Shows.
-- Titles are grouped based on their content rating.
+# ============================================================
+# 7) FREQUENCY ANALYSIS
+# ============================================================
 
----
-
-## Q7. Frequency Analysis
-
-**Identify the most common countries, directors, and genres by splitting comma-separated values and calculating their frequencies.**
-
-```python
-# Country frequency
-country_series = (
-    df["country"]
+# Top 10 countries
+countries = (
+    df['country']
     .dropna()
-    .str.split(",")
+    .str.split(',')
     .explode()
     .str.strip()
 )
+
+print(
+    countries.value_counts().head(10)
 )
 
-print("Country-wise Movie and TV Show distribution:")
-display(country_type_pivot.head(20))
+# Top 10 directors
+directors = (
+    df['director']
+    .dropna()
+    .str.split(',')
+    .explode()
+    .str.strip()
+)
 
-# Release-year-wise content distribution
-release_year_type_pivot = pd.pivot_table(
-    df_analysis,
-    index="release_year",
-    columns="type",
-    values="title",
-    aggfunc="count",
+print(
+    directors.value_counts().head(10)
+)
+
+# Top 10 genres
+genres = (
+    df['listed_in']
+    .dropna()
+    .str.split(',')
+    .explode()
+    .str.strip()
+)
+
+print(
+    genres.value_counts().head(10)
+)
+
+
+# ============================================================
+# 8) CREATE PIVOT TABLES
+# ============================================================
+
+# Distribution of Movies and TV Shows across countries
+
+country_data = df.assign(
+    country=df['country'].str.split(',')
+).explode('country')
+
+country_data['country'] = (
+    country_data['country'].str.strip()
+)
+
+pivot_country = country_data.pivot_table(
+    index='country',
+    columns='type',
+    values='title',
+    aggfunc='count',
     fill_value=0
-).sort_index()
-
-print("Content distribution by release year:")
-display(release_year_type_pivot.tail(20))
-```
-
-**Observed Output:**
-- Country-wise distribution of Movies and TV Shows is displayed.
-- The top 20 countries are displayed based on total title counts.
-- Release-year-wise distribution is displayed for the latest 20 release years present in the dataset.
-
----
-
-## Q9. Hierarchical Indexing – MultiIndex
-
-**Create a hierarchical index using Country and Type. Retrieve Movies from India and TV Shows from the United States using the MultiIndex.**
-
-```python
-# Expand country values
-multi_index_data = df_analysis.assign(
-    Country=df_analysis["country"].str.split(",")
-).explode("Country")
-
-multi_index_data["Country"] = (
-    multi_index_data["Country"].str.strip()
 )
 
-# Create MultiIndex using Country and Type
-netflix_multi_index = (
-    multi_index_data
-    .set_index(["Country", "type"])
-    .sort_index()
+print(pivot_country)
+
+
+# Distribution by release year
+
+pivot_year = df.pivot_table(
+    index='release_year',
+    columns='type',
+    values='title',
+    aggfunc='count',
+    fill_value=0
 )
 
-print("MultiIndex DataFrame:")
-display(netflix_multi_index.head(10))
+print(pivot_year)
+
+
+# ============================================================
+# 9) HIERARCHICAL INDEXING / MULTIINDEX
+# ============================================================
+
+# Create MultiIndex
+multi_df = df.set_index(['country', 'type'])
 
 # Movies from India
-if ("India", "Movie") in netflix_multi_index.index:
-    india_movies_multi = netflix_multi_index.loc[
-        ("India", "Movie")
-    ]
-    display(india_movies_multi.head(20))
-else:
-    print("No India Movie records were found.")
+print(
+    multi_df.loc['India', 'Movie']
+)
 
-# TV Shows from the United States
-if ("United States", "TV Show") in netflix_multi_index.index:
-    us_tv_multi = netflix_multi_index.loc[
-        ("United States", "TV Show")
-    ]
-    display(us_tv_multi.head(20))
-else:
-    print("No United States TV Show records were found.")
+# TV Shows from United States
+print(
+    multi_df.loc['United States', 'TV Show']
+)
+
+
+# ============================================================
+# 10) COMBINE DATAFRAMES
+# ============================================================
+
+# Split Movies and TV Shows
+movies = df[df['type'] == 'Movie']
+tv_shows = df[df['type'] == 'TV Show']
+
+# Concatenate
+combined_df = pd.concat(
+    [movies, tv_shows]
+)
+
+print(combined_df.head())
+
+# Title and Director DataFrame
+title_director = df[['title', 'director']]
+
+# Title and Country DataFrame
+title_country = df[['title', 'country']]
+
+# Merge using title
+merged_df = pd.merge(
+    title_director,
+    title_country,
+    on='title'
+)
+
+print(merged_df.head())
+
+
+# ============================================================
+# 11) ANALYZE NETFLIX ADDITIONS OVER TIME
+# ============================================================
+
+# Convert date_added
+df['date_added'] = pd.to_datetime(
+    df['date_added'],
+    errors='coerce'
+)
+
+# Extract year
+df['Year Added'] = df['date_added'].dt.year
+
+# Extract month
+df['Month Added'] = df['date_added'].dt.month_name()
+
+# Display new columns
+print(
+    df[
+        [
+            'title',
+            'date_added',
+            'Year Added',
+            'Month Added'
+        ]
+    ].head()
+)
+
+# Movies and TV Shows added each year
+yearly_additions = (
+    df.groupby(
+        ['Year Added', 'type']
+    )
+    .size()
+    .unstack(fill_value=0)
+)
+
+print(yearly_additions)
+
+# Movies and TV Shows added each month
+monthly_additions = (
+    df.groupby(
+        ['Month Added', 'type']
+    )
+    .size()
+    .unstack(fill_value=0)
+)
+
+print(monthly_additions)
+
+
+# ============================================================
+# 12) GENERATE SUMMARY REPORT
+# ============================================================
+
+# Country with highest Netflix content
+
+countries = (
+    df['country']
+    .dropna()
+    .str.split(',')
+    .explode()
+    .str.strip()
+)
+
+top_country = countries.value_counts().idxmax()
+
+print(
+    "Country with highest Netflix content:",
+    top_country
+)
+
+print(
+    countries.value_counts().head(10)
+)
+
+
+# Year with highest additions
+
+year_counts = df['Year Added'].value_counts()
+
+highest_year = year_counts.idxmax()
+highest_count = year_counts.max()
+
+print(
+    "Year with highest additions:",
+    highest_year
+)
+
+print(
+    "Number of additions:",
+    highest_count
+)
+
+
+# Most common rating
+
+most_common_rating = (
+    df['rating']
+    .value_counts()
+    .idxmax()
+)
+
+print(
+    "Most common rating:",
+    most_common_rating
+)
+
+
+# Most common genre
+
+genres = (
+    df['listed_in']
+    .dropna()
+    .str.split(',')
+    .explode()
+    .str.strip()
+)
+
+most_common_genre = (
+    genres.value_counts().idxmax()
+)
+
+print(
+    "Most common genre:",
+    most_common_genre
+)
+
+
+# Percentage of Movies and TV Shows
+
+type_counts = df['type'].value_counts()
+
+type_percentage = (
+    type_counts / len(df)
+) * 100
+
+print(type_percentage)
+
+
+# ============================================================
+# MEANINGFUL OBSERVATIONS
+# ============================================================
+
+print(
+    "Country with highest content:",
+    countries.value_counts().idxmax()
+)
+
+print(
+    "Year with highest additions:",
+    df['Year Added'].value_counts().idxmax()
+)
+
+print(
+    "Most common rating:",
+    df['rating'].value_counts().idxmax()
+)
+
+print(
+    "Most common genre:",
+    genres.value_counts().idxmax()
+)
+
+print("Content percentage:")
+
+print(
+    (df['type'].value_counts() / len(df)) * 100
+)
 ```
 
-**Observed Output:**
-- A MultiIndex DataFrame is created using Country and Type.
-# Generate key observations
-observations = []
-
-if not content_type_percentage.empty:
-    dominant_type = content_type_percentage.idxmax()
-    dominant_type_pct = content_type_percentage.max()
-
-    observations.append(
-        f"{dominant_type} is the dominant content type, "
-        f"representing {dominant_type_pct:.2f}% of the dataset."
-    )
-
-observations.append(
-    f"{highest_country} has the highest number of titles "
-    f"({highest_country_count})."
-)
-
-observations.append(
-    f"{highest_addition_year} is the year with the highest "
-    f"Netflix additions ({highest_addition_count})."
-)
-
-observations.append(
-    f"{most_common_rating} is the most common rating "
-    f"({most_common_rating_count} titles)."
-)
-
-observations.append(
-    f"{most_common_genre} is the most common genre "
-    f"({most_common_genre_count} entries)."
-)
-
-if not average_release_year.empty:
-    oldest_average_type = average_release_year.idxmin()
-    newest_average_type = average_release_year.idxmax()
-
-    observations.append(
-        f"The average release year is higher for "
-        f"{newest_average_type} "
-        f"({average_release_year.max():.2f}) than for "
-        f"{oldest_average_type} "
-        f"({average_release_year.min():.2f})."
-    )
-
-print("KEY OBSERVATIONS")
-
-for number, observation in enumerate(observations, start=1):
-    print(f"{number}. {observation}")
-```
-
-**Observed Summary Report:**
-| Metric | Result |
-|---|---|
-| Country with highest number of titles | United States |
-| Number of titles for that country | 2610 |
-| Year with highest Netflix additions | 2019 |
-| Number of additions in that year | 2349 |
-| Most common rating | TV-MA |
-| Count of most common rating | 2027 |
-| Most common genre | International Movies |
-| Count of most common genre | 1927 |
-
-**Content Type Percentage:**
-
-| Content Type | Percentage |
-|---|---:|
-| Movie | 68.42% |
-| TV Show | 31.58% |
-
-**Key Observations:**
-
-1. Movies are the dominant content type, representing 68.42% of the dataset.
-2. The United States has the highest number of associated titles (2610).
-3. The year 2019 has the highest number of Netflix additions (2349).
-4. TV-MA is the most frequently recorded rating (2027 titles).
-5. International Movies is the most common genre (1927 entries).
-6. The average release year is higher for TV Shows (2015.54) than for Movies (2012.35).
-
----
+## Ouptut
+<img width="557" height="727" alt="image" src="https://github.com/user-attachments/assets/53b02d04-a479-4fbc-a33f-7887fb50bdde" />
+<img width="495" height="367" alt="image" src="https://github.com/user-attachments/assets/8671c2f0-aaef-4d0c-b41f-4733376d2070" />
+<img width="1733" height="517" alt="image" src="https://github.com/user-attachments/assets/28585650-4940-436d-b1e9-9c83a8fd4591" />
+<img width="582" height="578" alt="image" src="https://github.com/user-attachments/assets/57cc6504-ed7d-4b7b-85a4-c5bb2db06894" />
+<img width="1800" height="486" alt="image" src="https://github.com/user-attachments/assets/90514fef-2981-41e6-af36-e66264c59387" />
+<img width="730" height="762" alt="image" src="https://github.com/user-attachments/assets/922a1cca-5e9b-43ef-b62f-29202655434f" />
+<img width="1057" height="245" alt="image" src="https://github.com/user-attachments/assets/e554bbe8-5058-4cb8-ad85-32c86d6e1f39" />
+<img width="292" height="708" alt="image" src="https://github.com/user-attachments/assets/b6afbbb5-33a7-433c-83e4-7ba857ab473b" />
+<img width="432" height="533" alt="image" src="https://github.com/user-attachments/assets/c20f6f54-148a-41d3-96aa-a633da2a3fc5" />
+<img width="411" height="668" alt="image" src="https://github.com/user-attachments/assets/c095c5a6-3c94-4a96-917e-5b723444be0a" />
+<img width="1782" height="667" alt="image" src="https://github.com/user-attachments/assets/5eec040c-533c-4b1f-a921-dac1f7864570" />
+<img width="1783" height="160" alt="image" src="https://github.com/user-attachments/assets/ee040921-262b-4c5b-b638-7671ea7a8b94" />
 
 ## Result
 
-Exploratory Data Analysis was successfully performed on the Netflix titles dataset using Pandas and NumPy.
-
-The experiment covered dataset understanding, missing-value analysis, data indexing and selection, column creation, vectorized string operations, aggregation, frequency analysis, pivot tables, hierarchical indexing, DataFrame concatenation and merging, and date-based analysis.
-
-A final summary report was generated to identify the distribution of Movies and TV Shows, the country with the highest number of titles, the most common rating and genre, and the year with the highest number of Netflix additions.
+Helps Netflix in content planning & investments.
